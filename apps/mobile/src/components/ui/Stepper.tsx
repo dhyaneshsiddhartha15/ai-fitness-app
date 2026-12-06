@@ -14,16 +14,14 @@ interface StepperProps {
   decimals?: number;
 }
 
-/** Numeric +/- control with 44pt targets. */
-export function Stepper({ value, onChange, step = 1, min = 0, max = 999, label, suffix, decimals = 0 }: StepperProps) {
+function StepButton({ sign, disabled, label, onPress }: { sign: 1 | -1; disabled: boolean; label: string; onPress: () => void }) {
   const t = useTheme();
-  const set = (v: number) => onChange(Math.min(max, Math.max(min, Number(v.toFixed(decimals)))));
-  const Btn = ({ sign }: { sign: 1 | -1 }) => (
+  return (
     <PressableScale
-      onPress={() => set(value + sign * step)}
+      onPress={onPress}
       hapticOnPress="select"
-      accessibilityLabel={`${sign > 0 ? 'Increase' : 'Decrease'} ${label ?? ''}`}
-      disabled={sign > 0 ? value >= max : value <= min}
+      accessibilityLabel={label}
+      disabled={disabled}
       style={{
         width: MIN_TOUCH,
         height: MIN_TOUCH,
@@ -33,11 +31,18 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 999, label, 
         borderColor: t.colors.border,
         alignItems: 'center',
         justifyContent: 'center',
+        opacity: disabled ? 0.4 : 1,
       }}
     >
       <Text variant="h3">{sign > 0 ? '+' : '−'}</Text>
     </PressableScale>
   );
+}
+
+/** Numeric +/- control with 44pt targets. */
+export function Stepper({ value, onChange, step = 1, min = 0, max = 999, label, suffix, decimals = 0 }: StepperProps) {
+  const t = useTheme();
+  const set = (v: number) => onChange(Math.min(max, Math.max(min, Number(v.toFixed(decimals)))));
   return (
     <View style={{ gap: t.spacing.xs }}>
       {label ? (
@@ -45,13 +50,17 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 999, label, 
           {label}
         </Text>
       ) : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }} accessibilityRole="adjustable" accessibilityValue={{ now: value, min, max }}>
-        <Btn sign={-1} />
+      <View
+        style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}
+        accessibilityRole="adjustable"
+        accessibilityValue={{ now: value, min, max }}
+      >
+        <StepButton sign={-1} disabled={value <= min} label={`Decrease ${label ?? ''}`} onPress={() => set(value - step)} />
         <Text variant="h2" style={{ minWidth: 64, textAlign: 'center', fontVariant: ['tabular-nums'] }}>
           {value.toFixed(decimals)}
           {suffix ? <Text variant="label" tone="faint">{` ${suffix}`}</Text> : null}
         </Text>
-        <Btn sign={1} />
+        <StepButton sign={1} disabled={value >= max} label={`Increase ${label ?? ''}`} onPress={() => set(value + step)} />
       </View>
     </View>
   );

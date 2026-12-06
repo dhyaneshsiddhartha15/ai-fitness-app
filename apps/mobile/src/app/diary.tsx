@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useDiary, useFoodDay } from '../api/hooks';
 import { FoodLogCard } from '../components/FoodLogCard';
 import { Button, Card, EmptyState, ErrorState, GlassCard, Header, PressableScale, Row, Screen, SectionTitle, SkeletonCard, Stagger, Text } from '../components/ui';
-import { formatDay, monthGrid, parseDate, toDateStr, today } from '../lib/date';
+import { addDays, formatDay, monthGrid, parseDate, toDateStr, today } from '../lib/date';
 import { useTheme } from '../theme';
 
 /** Calendar + day-by-day food diary with totals vs target and weekly protein average. */
@@ -24,7 +24,7 @@ export default function Diary() {
   const byDate = new Map((diary.data?.days ?? []).map((d) => [d.date, d]));
   const target = diary.data?.target;
   // Weekly protein average is relative to today (independent of the month shown).
-  const week = useDiary(toDateStr(new Date(Date.now() - 6 * 86400000)), today());
+  const week = useDiary(addDays(today(), -6), today());
 
   const weekdays = Array.from({ length: 7 }, (_, i) => formatDay(toDateStr(new Date(2024, 0, 1 + i)), i18n.language, { weekday: 'narrow' }));
   const monthLabel = parseDate(from).toLocaleDateString(i18n.language === 'hi' ? 'hi-IN' : 'en-IN', { month: 'long', year: 'numeric' });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Switch, View } from 'react-native';
 import { useActivePlan, useReminders, useSaveReminders } from '../../api/hooks';
@@ -35,9 +35,7 @@ export default function RemindersScreen() {
   const plan = useActivePlan();
   const [r, setR] = useState<Reminders | null>(null);
 
-  useEffect(() => {
-    if (q.data && !r) setR(q.data);
-  }, [q.data, r]);
+  if (q.data && !r) setR(q.data);
 
   const set = (p: Partial<Reminders>) => setR((x) => (x ? { ...x, ...p } : x));
   const weekdays = Array.from({ length: 7 }, (_, i) => ({ n: i + 1, label: formatDay(toDateStr(new Date(2024, 0, 1 + i)), i18n.language, { weekday: 'short' }) }));

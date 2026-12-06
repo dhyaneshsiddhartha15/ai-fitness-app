@@ -22,15 +22,15 @@ export function BeforeAfter({ beforeId, afterId, height = 360 }: { beforeId: str
   const onLayout = (e: LayoutChangeEvent) => {
     const width = e.nativeEvent.layout.width;
     setW(width);
-    x.value = width / 2;
+    x.set(width / 2);
   };
 
   const pan = Gesture.Pan()
     .onBegin(() => {
-      start.value = x.value;
+      start.set(x.get());
     })
     .onUpdate((e) => {
-      x.value = Math.max(0, Math.min(w, start.value + e.translationX));
+      x.set(Math.max(0, Math.min(w, start.get() + e.translationX)));
     });
 
   const clip = useAnimatedStyle(() => ({ width: x.value }));
@@ -49,7 +49,7 @@ export function BeforeAfter({ beforeId, afterId, height = 360 }: { beforeId: str
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => {
           const step = w / 10;
-          x.value = Math.max(0, Math.min(w, x.value + (e.nativeEvent.actionName === 'increment' ? step : -step)));
+          x.set(Math.max(0, Math.min(w, x.get() + (e.nativeEvent.actionName === 'increment' ? step : -step))));
         }}
       >
         <Image source={{ uri: after.data.url }} style={{ position: 'absolute', width: w || '100%', height }} contentFit="cover" cachePolicy="memory" />

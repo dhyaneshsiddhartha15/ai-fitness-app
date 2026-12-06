@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, View } from 'react-native';
 import { ApiError } from '../api/client';
@@ -21,9 +21,8 @@ export default function ProgressPhoto() {
   const [uri, setUri] = useState<string | null>(null);
   const [result, setResult] = useState<{ id: string; comparison: ProgressComparison | null } | null>(null);
   // Snapshot the latest photo before uploading (the list refetches after a successful upload).
-  const prevRef = useRef<string | null>(null);
-  if (prevRef.current === null && photos.data && !result) prevRef.current = photos.data[0]?.id ?? '';
-  const previousId = prevRef.current || null;
+  const [previousId, setPreviousId] = useState<string | null | undefined>(undefined);
+  if (previousId === undefined && photos.data && !result) setPreviousId(photos.data[0]?.id ?? null);
 
   const submit = async (u: string, force = false) => {
     try {

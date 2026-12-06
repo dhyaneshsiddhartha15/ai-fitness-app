@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TextInput } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { authApi } from '../../api/hooks';
 import { Button, GlassCard, Header, Input, PressableScale, Screen, Text, errorMessage, toast } from '../../components/ui';
 import { useAuth } from '../../store/auth';
@@ -18,7 +18,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  const pwRef = useRef<TextInput>(null);
+  const pwRef = useRef<TextInputInstance>(null);
 
   const submit = async (e = email, p = password) => {
     const next = { email: EMAIL_RE.test(e.trim()) ? undefined : t('auth.invalidEmail'), password: p ? undefined : t('auth.shortPassword') };

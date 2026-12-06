@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMe, useProfile, useSaveProfile, useUpdateMe } from '../../api/hooks';
 import {
@@ -24,15 +24,11 @@ export default function EditProfile() {
   const save = useSaveProfile();
   const updateMe = useUpdateMe();
   const [draft, setDraft] = useState<ProfileDraft | null>(null);
-  const [name, setName] = useState('');
+  const [name, setName] = useState<string | null>(null);
   const [errors, setErrors] = useState<DraftErrors>({});
 
-  useEffect(() => {
-    if (profile.data && !draft) setDraft(draftFromProfile(profile.data));
-  }, [profile.data, draft]);
-  useEffect(() => {
-    if (me.data) setName(me.data.name);
-  }, [me.data]);
+  if (profile.data && !draft) setDraft(draftFromProfile(profile.data));
+  if (me.data && name === null) setName(me.data.name);
 
   const set = (patch: Partial<ProfileDraft>) => setDraft((d) => (d ? { ...d, ...patch } : d));
 
@@ -42,7 +38,7 @@ export default function EditProfile() {
     setErrors(e);
     if (Object.keys(e).length) return;
     try {
-      if (name.trim() !== me.data?.name) await updateMe.mutateAsync({ name: name.trim() });
+      if (name !== null && name.trim() !== me.data?.name) await updateMe.mutateAsync({ name: name.trim() });
       await save.mutateAsync({ ...toProfileInput(draft), disclaimerAccepted: true });
       toast.success(t('common.saved'));
       router.back();
@@ -65,7 +61,7 @@ export default function EditProfile() {
       ) : (
         <>
           <Card>
-            <Input label={t('auth.name')} value={name} onChangeText={setName} maxLength={60} />
+            <Input label={t('auth.name')} value={name ?? ''} onChangeText={setName} maxLength={60} />
           </Card>
           <SectionTitle title={t('onboarding.basics')} />
           <BasicsSection draft={draft} set={set} errors={errors} />

@@ -1,5 +1,5 @@
 import { forwardRef, useState } from 'react';
-import { TextInput, View, type TextInputProps } from 'react-native';
+import { TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 import { MIN_TOUCH, useTheme } from '../../theme';
 import { Text } from './Text';
 
@@ -10,7 +10,7 @@ export interface InputProps extends TextInputProps {
   suffix?: string;
 }
 
-export const Input = forwardRef<TextInput, InputProps>(function Input({ label, error, hint, suffix, style, onFocus, onBlur, ...rest }, ref) {
+export const Input = forwardRef<TextInputInstance, InputProps>(function Input({ label, error, hint, suffix, style, onFocus, onBlur, ...rest }, ref) {
   const t = useTheme();
   const [focused, setFocused] = useState(false);
   const borderColor = error ? t.colors.danger : focused ? t.colors.accent : t.colors.border;

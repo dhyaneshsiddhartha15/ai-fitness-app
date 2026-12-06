@@ -20,18 +20,18 @@ export function BottomSheet({ visible, onClose, title, children }: Props) {
   const y = useSharedValue(600);
 
   useEffect(() => {
-    if (visible) y.value = t.reduceMotion ? 0 : withSpring(0, { damping: 22, stiffness: 220 });
-    else y.value = 600;
+    if (visible) y.set(t.reduceMotion ? 0 : withSpring(0, { damping: 22, stiffness: 220 }));
+    else y.set(600);
   }, [visible, t.reduceMotion, y]);
 
   const pan = Gesture.Pan()
     .onUpdate((e) => {
-      y.value = Math.max(0, e.translationY);
+      y.set(Math.max(0, e.translationY));
     })
     .onEnd((e) => {
       if (e.translationY > 120 || e.velocityY > 900) {
-        y.value = withTiming(600, { duration: 180 }, () => runOnJS(onClose)());
-      } else y.value = withSpring(0, { damping: 22 });
+        y.set(withTiming(600, { duration: 180 }, () => runOnJS(onClose)()));
+      } else y.set(withSpring(0, { damping: 22 }));
     });
 
   const sheet = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));

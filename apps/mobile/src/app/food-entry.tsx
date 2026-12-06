@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { lookupBarcode, useAnalyzeFood, useCreateFood } from '../api/hooks';
@@ -52,7 +52,7 @@ export default function FoodEntry() {
   const [photoId, setPhotoId] = useState<string | undefined>();
   const [aiNote, setAiNote] = useState('');
   const [confidence, setConfidence] = useState<string | null>(null);
-  const [items, setItems] = useState<DraftItem[]>(mode === 'manual' ? [blank] : []);
+  const [draftItems, setItems] = useState<DraftItem[]>(mode === 'manual' ? [blank] : []);
   const [meal, setMeal] = useState<MealType>(defaultMeal());
   const [note, setNote] = useState('');
   const [product, setProduct] = useState<BarcodeProduct | null>(null);
@@ -70,11 +70,11 @@ export default function FoodEntry() {
       .catch(setLookupError);
   }, [mode, params.barcode]);
 
-  // Recompute the single barcode item when grams change.
-  useEffect(() => {
-    if (!product) return;
+  // The barcode item is derived from the product and the grams eaten.
+  const barcodeItems: DraftItem[] = useMemo(() => {
+    if (!product) return [];
     const k = n(grams) / 100;
-    setItems([
+    return [
       {
         name: product.brand ? `${product.name} (${product.brand})` : product.name,
         quantity: `${n(grams)} g`,
@@ -83,8 +83,10 @@ export default function FoodEntry() {
         carbsG: String(Math.round(product.per100g.carbsG * k)),
         fatG: String(Math.round(product.per100g.fatG * k)),
       },
-    ]);
+    ];
   }, [product, grams]);
+
+  const items = mode === 'barcode' ? barcodeItems : draftItems;
 
   const takePhoto = async (source: PickSource) => {
     const u = await pickImage(source);
@@ -101,10 +103,12 @@ export default function FoodEntry() {
     }
   };
 
-  useEffect(() => {
-    if (mode === 'photo') void takePhoto('camera');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Open the camera once on entry (launching a native screen is an external side effect).
+  const [autoOpened, setAutoOpened] = useState(false);
+  if (mode === 'photo' && !autoOpened) {
+    setAutoOpened(true);
+    setTimeout(() => void takePhoto('camera'), 0);
+  }
 
   const patch = (i: number, p: Partial<DraftItem>) => setItems((list) => list.map((it, j) => (j === i ? { ...it, ...p } : it)));
   const valid = items.filter((i) => i.name.trim());

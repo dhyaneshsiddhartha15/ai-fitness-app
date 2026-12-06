@@ -19,10 +19,7 @@ export function AnimatedNumber({ value, decimals = 0, duration = 700, variant = 
   const [shown, setShown] = useState(reduceMotion ? value : 0);
   const from = useRef(shown);
   useEffect(() => {
-    if (reduceMotion) {
-      setShown(value);
-      return;
-    }
+    if (reduceMotion) return;
     const start = Date.now();
     const a = from.current;
     let raf = 0;
@@ -39,7 +36,7 @@ export function AnimatedNumber({ value, decimals = 0, duration = 700, variant = 
   }, [value, duration, reduceMotion]);
   return (
     <Text variant={variant} tone={tone} style={[{ fontVariant: ['tabular-nums'] }, style]} accessibilityLabel={`${value.toFixed(decimals)}${suffix ?? ''}`}>
-      {shown.toFixed(decimals)}
+      {(reduceMotion ? value : shown).toFixed(decimals)}
       {suffix}
     </Text>
   );

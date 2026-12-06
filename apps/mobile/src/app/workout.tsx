@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput, View } from 'react-native';
 import { useLogWorkout, useNextWeights, useTick, useToday } from '../api/hooks';
@@ -67,11 +67,12 @@ function ExerciseCard({ e, next, index }: { e: Exercise; next?: NextWeight; inde
   const [result, setResult] = useState<NextWeight | null>(null);
 
   // When suggestions arrive after first render, prefill untouched rows.
-  useEffect(() => {
-    if (saved || !next) return;
+  const nextKey = next ? `${next.weightKg}|${next.addReps}` : '';
+  const [appliedKey, setAppliedKey] = useState(nextKey);
+  if (next && nextKey !== appliedKey && !saved) {
+    setAppliedKey(nextKey);
     setRows((r) => r.map((row) => ({ reps: String(targetReps), kg: row.kg === '0' && !bw ? String(next.weightKg) : row.kg })));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [next?.weightKg, next?.addReps]);
+  }
 
   const n = (s: string) => Number(s.replace(',', '.')) || 0;
   const save = async () => {

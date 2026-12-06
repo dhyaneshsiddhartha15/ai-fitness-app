@@ -24,7 +24,6 @@ export default function PlanGenerate() {
 
   useEffect(() => {
     if (!generate.isPending) return;
-    setStatusIdx(0);
     const id = setInterval(() => setStatusIdx((i) => Math.min(statuses.length - 1, i + 1)), 3500);
     return () => clearInterval(id);
   }, [generate.isPending, statuses.length]);
@@ -32,6 +31,7 @@ export default function PlanGenerate() {
   const run = async () => {
     try {
       // 1 month = 4 weeks; others ≈ 4.33 weeks/month, capped at 52.
+      setStatusIdx(0);
       const weeks = months === 1 ? 4 : Math.min(52, Math.round(months * 4.33));
       await generate.mutateAsync(weeks);
       router.replace('/plan');

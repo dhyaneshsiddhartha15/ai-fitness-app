@@ -131,7 +131,7 @@ export default function CoachTab() {
                 </ChipGroup>
               </View>
             }
-            ListFooterComponent={send.isPending ? <Typing /> : null}
+            ListFooterComponent={send.isPending ? <Typing /> : undefined}
           />
         )}
         <View

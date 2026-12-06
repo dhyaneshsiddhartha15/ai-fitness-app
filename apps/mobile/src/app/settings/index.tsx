@@ -27,7 +27,6 @@ import { useSettings, type Language, type ThemeMode } from '../../store/settings
 import { MIN_TOUCH, useTheme } from '../../theme';
 
 function NavRow({ label, onPress, danger }: { label: string; onPress: () => void; danger?: boolean }) {
-  const th = useTheme();
   return (
     <PressableScale onPress={onPress} accessibilityLabel={label} scaleTo={0.99} style={{ minHeight: MIN_TOUCH + 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <Text variant="bodyStrong" tone={danger ? 'danger' : 'default'}>

@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useAddWater, useFoodDay, useUndoWater, useWaterDay } from '../../api/hooks';
@@ -35,10 +35,11 @@ export default function LogTab() {
   const addWater = useAddWater();
   const undoWater = useUndoWater();
   const [sheet, setSheet] = useState<'weight' | 'sleep' | null>(null);
-
-  useEffect(() => {
+  const [seenParam, setSeenParam] = useState<string | undefined>(undefined);
+  if (params.sheet !== seenParam) {
+    setSeenParam(params.sheet);
     if (params.sheet === 'weight' || params.sheet === 'sleep') setSheet(params.sheet);
-  }, [params.sheet]);
+  }
 
   const totals = food.data?.totals;
   const target = food.data?.target;

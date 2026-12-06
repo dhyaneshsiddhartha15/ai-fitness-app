@@ -37,7 +37,10 @@ onlineManager.setEventListener((setOnline) => {
   const sub = addNetworkStateListener((st) => {
     const online = st.isConnected !== false && st.isInternetReachable !== false;
     setOnline(online);
-    if (online) void flushQueue().then((n) => n > 0 && queryClient.invalidateQueries());
+    if (online)
+      void flushQueue().then(async (n) => {
+        if (n > 0) await queryClient.invalidateQueries();
+      });
   });
   return () => sub.remove();
 });
