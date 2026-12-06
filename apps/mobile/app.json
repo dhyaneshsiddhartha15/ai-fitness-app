@@ -1,0 +1,84 @@
+{
+  "expo": {
+    "name": "FitDream",
+    "slug": "fitdream",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "fitdream",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0B0F1A",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.fitdream.mobile",
+      "infoPlist": {
+        "NSCameraUsageDescription": "FitDream uses the camera to scan food barcodes and take meal and progress photos.",
+        "NSPhotoLibraryUsageDescription": "FitDream lets you choose meal, physique and progress photos from your library.",
+        "NSMotionUsageDescription": "FitDream uses motion to gently tilt 3D visuals."
+      }
+    },
+    "android": {
+      "package": "app.fitdream.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B0F1A",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "CAMERA",
+        "POST_NOTIFICATIONS"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0B0F1A",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 96
+        }
+      ],
+      "expo-localization",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "FitDream uses the camera to scan food barcodes and take photos.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "FitDream lets you choose meal, physique and progress photos."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#7C5CFF"
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "FitDream uses motion to gently tilt 3D visuals."
+        }
+      ],
+      "expo-font",
+      "expo-asset",
+      "expo-sharing"
+    ],
+    "experiments": {
+      "typedRoutes": false,
+      "reactCompiler": false
+    }
+  }
+}
